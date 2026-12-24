@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>幽冥游蛇 · THE SILK VAULT  ·  06.2</title>
+<title>幽冥游蛇 · THE SILK VAULT  ·  07</title>
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#201538,transparent 70%),#070811;color:white;font:14px system-ui,"Microsoft YaHei",sans-serif}
 main{width:min(94vw,1200px,calc((100svh - 280px)*1.66));min-width:min(94vw,510px);padding:18px 0}
@@ -14,11 +14,39 @@ footer{border-top:1px solid #28233e;padding-top:16px;color:#aba7c9;flex-wrap:wra
 @media(max-width:600px){small{letter-spacing:1px;font-size:10px}button{padding:11px;font-size:13px}#play{min-width:102px}#status{font-size:12px}footer{line-height:2}aside{font-size:10px}}
 body{background:radial-gradient(ellipse at top,#223b48,#080f18 72%);color:#ebe9dc}h1,i{font-family:Georgia,STSong,serif;font-style:normal;letter-spacing:.14em;color:#f3e6c9;text-shadow:0 0 18px #c4edff55}small,aside,footer,#status{color:#abc5c9}small{font:11px Georgia;letter-spacing:2px}b,em,#life{color:#96f4dc}aside div+div b{color:#ebd2a6}article{border:1px solid #998f74;border-radius:3px;box-shadow:0 0 0 4px #080e16,0 0 0 5px #839ba257,0 12px 40px #0008}button,kbd{background:#142632;border:1px solid #48616c;border-radius:3px}#play{background:#e8dfc8;box-shadow:none}#status:before{background:#e4d5ab;box-shadow:0 0 8px #fff8d8}#notice{position:absolute;top:9%;width:100%;text-align:center;font:bold 22px serif;color:#ffe3b0;text-shadow:0 2px 4px black,0 1px 12px black;pointer-events:none}#life{font-weight:bold}#hint{text-align:right}#phase{color:#e6d2a6}#veil{background:#06131dde}
 @media(max-width:600px){small{display:none}h1,i{letter-spacing:0}#hint{max-width:30%}aside{gap:8px}}
+#pad,.touchhelp{display:none}
+button{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+@media (any-pointer:coarse),(max-width:760px){
+body{display:block;overscroll-behavior-y:contain}
+main{width:94vw;min-width:0;margin:auto;padding:12px 0}
+header{margin:0}header small,footer{display:none}
+#notice,#veil{font-size:clamp(15px,4vw,23px)}
+#hud{min-height:30px;gap:4px;margin:5px 0 9px!important}
+#actions{margin:15px 0 8px;gap:5px}
+#actions button{min-height:44px}
+#pad{--key:clamp(52px,min(19vw,10svh),84px);display:grid;grid-template-columns:repeat(3,var(--key));grid-auto-rows:var(--key);gap:6px;width:max-content;margin:10px auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#pad button{padding:0;border-radius:22%;background:linear-gradient(#264251,#102330);border:1px solid #718e98;color:#f5e7c5;box-shadow:inset 0 -4px #06141d55;touch-action:none;display:grid;place-items:center}
+#pad button:before{content:"";width:22%;aspect-ratio:1;border:solid currentColor;border-width:4px 4px 0 0;transform:rotate(var(--a)) translate(-12%,12%)}
+#pad button:active{background:#9de8d9;color:#102330;transform:scale(.94)}
+#pad:after{content:"✧";grid-area:2/2;place-self:center;color:#99dbc9;font-size:26px}
+.touchhelp{display:block;text-align:center;color:#a5c8cb;font-size:12px}
+main>p{font-size:12px;line-height:1.7}
+}
+@media (orientation:landscape) and (any-pointer:coarse),(orientation:landscape) and (max-width:760px){
+main{width:96vw;display:grid;grid-template-columns:minmax(0,min(65vw,calc((100svh - 64px)*1.66))) minmax(182px,1fr);grid-template-rows:auto auto 1fr auto;gap:0 14px;padding:4px 0;max-width:1300px}
+header{grid-area:1/2}header h1,#status,.touchhelp,main>p{display:none}
+aside{justify-content:space-around;width:100%;font-size:10px}aside b{font-size:18px}
+#hud{grid-area:1/1;margin:0 0 6px!important;font-size:11px!important}
+article{grid-area:2/1/5/2;align-self:start}
+#pad{grid-area:3/2;--key:clamp(44px,min(8vw,calc((100svh - 125px)/3)),78px);align-self:center;margin:6px auto}
+#actions{grid-area:4/2;margin:0;justify-content:center}
+#actions button{font-size:12px;min-width:0;padding:5px;flex:1}
+}
 </style>
-<main><header><div><h1>幽冥<i>游蛇</i></h1><small>THE SILK VAULT  ·  06.2</small></div><aside><div>当前得分<b id="score">0000</b></div><div>历史最高<b id="best"></b></div></aside></header>
-<section style="font-weight:bold;color:#ffdb85;margin:10px 0;font-size:clamp(11px,1.5vw,15px)"><span id="life"></span><span id="phase"></span><span id="hint"></span></section><article><canvas width="1200" height="720" id="board"></canvas><div id="notice"></div><div id="veil" hidden></div></article>
-<section><span id="status"></span><button id="play"></button><button id="reset">↻　重新开始</button></section>
-<footer><span><kbd>W A S D</kbd> 或 <kbd>↑ ← ↓ →</kbd> 转向</span><span><kbd>空格</kbd> 开始 / 暂停</span><span><kbd>R</kbd> 重开</span><span><em>◆</em> 每节 10 分</span></footer><p style="margin:12px 0;color:#c3bfdc">蛇长即生命，每节 10 分。蛛后降临前 5 秒避开红色轮廓。橙色箭头预警 3 秒后蛛后直线冲刺，注意避开随行的蛛腿。战斗期间萤籽不再补充。先吃外侧金球，再吃同腿内侧的金球。第 8 颗触发狂暴，第 16 颗击败蛛后。所有蛛腿（含静止腿）、蛛身、蛛网弹、撞墙和自撞均扣 9 节。击败蛛后后有 20 秒收集萤籽，按剩余长度结算。
+<main><header><div><h1>幽冥<i>游蛇</i></h1><small>THE SILK VAULT  ·  07</small></div><aside><div>当前得分<b id="score">0000</b></div><div>历史最高<b id="best"></b></div></aside></header>
+<section id="hud" style="font-weight:bold;color:#ffdb85;margin:10px 0;font-size:clamp(11px,1.5vw,15px)"><span id="life"></span><span id="phase"></span><span id="hint"></span></section><article><canvas width="1200" height="720" id="board"></canvas><div id="notice"></div><div id="veil" hidden></div></article>
+<section id="actions"><span id="status"></span><button id="play"></button><button id="reset">↻　重新开始</button></section>
+<div id="pad" role="group" aria-label="触屏方向键"><button type="button" id="padw" aria-label="向上" style="grid-area:1/2;--a:-45deg"></button><button type="button" id="pada" aria-label="向左" style="grid-area:2/1;--a:-135deg"></button><button type="button" id="padd" aria-label="向右" style="grid-area:2/3;--a:45deg"></button><button type="button" id="pads" aria-label="向下" style="grid-area:3/2;--a:135deg"></button></div><div class="touchhelp">轻点方向键或在地图上滑动转向 · 横屏可放大地图</div><footer><span><kbd>W A S D</kbd> 或 <kbd>↑ ← ↓ →</kbd> 转向</span><span><kbd>空格</kbd> 开始 / 暂停</span><span><kbd>R</kbd> 重开</span><span><em>◆</em> 每节 10 分</span></footer><p style="margin:12px 0;color:#c3bfdc">蛇长即生命，每节 10 分。蛛后降临前 5 秒避开红色轮廓。橙色箭头预警 3 秒后蛛后直线冲刺，注意避开随行的蛛腿。战斗期间萤籽不再补充。先吃外侧金球，再吃同腿内侧的金球。第 8 颗触发狂暴，第 16 颗击败蛛后。所有蛛腿（含静止腿）、蛛身、蛛网弹、撞墙和自撞均扣 9 节。击败蛛后后有 20 秒收集萤籽，按剩余长度结算。
 </p></main>
 <script>
 'use strict';
@@ -90,9 +118,15 @@ function toggle(){if(state>=3)reset();else mode(state===1?2:1)}
 play.onclick=toggle;$('reset').onclick=()=>reset();
 function turn(x,y){if(state===0)mode(1);let d=q.at(-1)||dir;if(state===1&&q.length<2&&x*d.x+y*d.y===0)q.push({x,y})}
 const keys={w:[0,-1],a:[-1,0],s:[0,1],d:[1,0],arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0]};
+for(const k of ['w','a','s','d']){
+ const btn=$('pad'+k);
+ btn.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();turn(...keys[k])};
+ btn.onclick=e=>{if(e.detail===0)turn(...keys[k])};
+ btn.oncontextmenu=e=>e.preventDefault()
+}
 addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey)return;let k=e.key.toLowerCase();if(!Object.hasOwn(keys,k)&&k!==' '&&k!=='r')return;e.preventDefault();if(e.repeat)return;if(k===' ')toggle();else if(k==='r')reset();else turn(...keys[k])});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state===1)mode(2)});
-let start;board.onpointerdown=e=>{start=e;board.setPointerCapture(e.pointerId)};
+let start;board.onpointercancel=()=>{start=null};board.onpointerdown=e=>{start=e;board.setPointerCapture(e.pointerId)};
 board.onpointerup=e=>{if(!start)return;let x=e.clientX-start.clientX,y=e.clientY-start.clientY;start=null;if(Math.max(Math.abs(x),Math.abs(y))>12)Math.abs(x)>Math.abs(y)?turn(Math.sign(x),0):turn(0,Math.sign(y))};
 const tau=2*Math.PI, P=(x,y)=>({x,y}),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),
 polar=(p,a,r)=>P(p.x+r*Math.cos(a),p.y+r*Math.sin(a)),mix=(a,b,f)=>P(a.x+(b.x-a.x)*f,a.y+(b.y-a.y)*f);
