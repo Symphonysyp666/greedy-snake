@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>幽冥游蛇 · THE SILK VAULT  ·  07</title>
+<title>幽冥游蛇 · THE SILK VAULT  ·  07.1</title>
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#201538,transparent 70%),#070811;color:white;font:14px system-ui,"Microsoft YaHei",sans-serif}
 main{width:min(94vw,1200px,calc((100svh - 280px)*1.66));min-width:min(94vw,510px);padding:18px 0}
@@ -43,14 +43,14 @@ article{grid-area:2/1/5/2;align-self:start}
 #actions button{font-size:12px;min-width:0;padding:5px;flex:1}
 }
 </style>
-<main><header><div><h1>幽冥<i>游蛇</i></h1><small>THE SILK VAULT  ·  07</small></div><aside><div>当前得分<b id="score">0000</b></div><div>历史最高<b id="best"></b></div></aside></header>
+<main><header><div><h1>幽冥<i>游蛇</i></h1><small>THE SILK VAULT  ·  07.1</small></div><aside><div>当前得分<b id="score">0000</b></div><div>结算最高<b id="best"></b></div></aside></header>
 <section id="hud" style="font-weight:bold;color:#ffdb85;margin:10px 0;font-size:clamp(11px,1.5vw,15px)"><span id="life"></span><span id="phase"></span><span id="hint"></span></section><article><canvas width="1200" height="720" id="board"></canvas><div id="notice"></div><div id="veil" hidden></div></article>
 <section id="actions"><span id="status"></span><button id="play"></button><button id="reset">↻　重新开始</button></section>
-<div id="pad" role="group" aria-label="触屏方向键"><button type="button" id="padw" aria-label="向上" style="grid-area:1/2;--a:-45deg"></button><button type="button" id="pada" aria-label="向左" style="grid-area:2/1;--a:-135deg"></button><button type="button" id="padd" aria-label="向右" style="grid-area:2/3;--a:45deg"></button><button type="button" id="pads" aria-label="向下" style="grid-area:3/2;--a:135deg"></button></div><div class="touchhelp">轻点方向键或在地图上滑动转向 · 横屏可放大地图</div><footer><span><kbd>W A S D</kbd> 或 <kbd>↑ ← ↓ →</kbd> 转向</span><span><kbd>空格</kbd> 开始 / 暂停</span><span><kbd>R</kbd> 重开</span><span><em>◆</em> 每节 10 分</span></footer><p style="margin:12px 0;color:#c3bfdc">蛇长即生命，每节 10 分。蛛后降临前 5 秒避开红色轮廓。橙色箭头预警 3 秒后蛛后直线冲刺，注意避开随行的蛛腿。战斗期间萤籽不再补充。先吃外侧金球，再吃同腿内侧的金球。第 8 颗触发狂暴，第 16 颗击败蛛后。所有蛛腿（含静止腿）、蛛身、蛛网弹、撞墙和自撞均扣 9 节。击败蛛后后有 20 秒收集萤籽，按剩余长度结算。
+<div id="pad" role="group" aria-label="触屏方向键"><button type="button" id="padw" aria-label="向上" style="grid-area:1/2;--a:-45deg"></button><button type="button" id="pada" aria-label="向左" style="grid-area:2/1;--a:-135deg"></button><button type="button" id="padd" aria-label="向右" style="grid-area:2/3;--a:45deg"></button><button type="button" id="pads" aria-label="向下" style="grid-area:3/2;--a:135deg"></button></div><div class="touchhelp">轻点方向键或在地图上滑动转向 · 横屏可放大地图</div><footer><span><kbd>W A S D</kbd> 或 <kbd>↑ ← ↓ →</kbd> 转向</span><span><kbd>空格</kbd> 开始 / 暂停</span><span><kbd>R</kbd> 重开</span><span><em>◆</em> 每节 10 分</span></footer><p style="margin:12px 0;color:#c3bfdc">蛇长即生命，每节 10 分。蛛后降临前 5 秒避开红色轮廓。橙色箭头预警 3 秒后蛛后直线冲刺，注意避开随行的蛛腿。战斗期间萤籽不再补充。先吃外侧金球，再吃同腿内侧的金球。第 8 颗触发狂暴，第 16 颗击败蛛后。所有蛛腿（含静止腿）、蛛身、蛛网弹、撞墙和自撞均扣 9 节。击败蛛后后有 20 秒收集萤籽，按剩余长度结算。最高分仅记录结束时的得分。
 </p></main>
 <script>
 'use strict';
-const $=id=>document.getElementById(id),board=$('board'),c=board.getContext('2d'),play=$('play'),key='neon-drift-vault-length-v4';
+const $=id=>document.getElementById(id),board=$('board'),c=board.getContext('2d'),play=$('play'),key='silk-vault-final-best-v1';
 const bg=document.createElement('canvas');bg.width=1200;bg.height=720;
 const g=bg.getContext('2d');
 let seed=995,rand=()=> (seed=seed*16807%2147483647)/2147483647;
@@ -104,11 +104,13 @@ g.strokeStyle='#ccbe9977';g.lineWidth=3;g.strokeRect(0,0,1200,720);
 let body,food,dir,q,state,points,elapsed,last=0,particles,high=0;
 try{high=Number(localStorage.getItem(key))||0}catch{}
 const fmt=n=>String(n).padStart(4,'0'),same=(a,b)=>a.x===b.x&&a.y===b.y;
-function scores(){
+function scores(final=false){
  points=body.length*10;
- if(points>high){high=points;try{localStorage.setItem(key,high)}catch{}}
+ if(final){try{high=Math.max(high,Number(localStorage.getItem(key))||0)}catch{}}
+ if(final&&points>high){high=points;try{localStorage.setItem(key,high)}catch{}}
  $('score').textContent=fmt(points);$('best').textContent=fmt(high)}
 function mode(s){
+ if(s===3||s===4)scores(true);
 state=s;$('status').textContent=['准备就绪','游玩中','已暂停','本局结束','已通关'][s];
 play.textContent=['▶　开始游戏','Ⅱ　暂停','▶　继续游戏','▶　再玩一局','▶　再玩一局'][s];
 $('veil').hidden=s<2;
