@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>幽冥游蛇 · THE SILK VAULT  ·  09.6</title>
+<title>幽冥游蛇 · THE SILK VAULT  ·  1.0</title>
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#201538,transparent 70%),#070811;color:white;font:14px system-ui,"Microsoft YaHei",sans-serif}
 main{width:min(94vw,1200px,calc((100svh - 280px)*1.66));min-width:min(94vw,510px);padding:18px 0}
@@ -87,7 +87,7 @@ body.phone{display:block;overscroll-behavior-y:contain}
 #keepGame{background:#a9ead7;color:#0a2832}
 #confirmReset{color:#ffb69f;border-color:#b57766}
 </style>
-<main id="stage"><header><div><h1>幽冥<i>游蛇</i></h1><small>THE SILK VAULT  ·  09.6</small></div><aside><div>当前得分<b id="score">0000</b></div><div>个人最佳<b id="best"></b></div></aside></header><div id="players"><button id="who">游戏 ID</button><button id="showBoard">排行榜</button></div>
+<main id="stage"><header><div><h1>幽冥<i>游蛇</i></h1><small>THE SILK VAULT  ·  1.0</small></div><aside><div>当前得分<b id="score">0000</b></div><div>本机最佳<b id="best"></b></div></aside></header><div id="players"><button id="who">游戏 ID</button><button id="showBoard">排行榜</button></div>
 <section id="hud" style="font-weight:bold;color:#ffdb85;margin:10px 0;font-size:clamp(11px,1.5vw,15px)"><span id="life"></span><span id="phase"></span><span id="hint"></span></section><article><canvas width="1200" height="720" id="board"></canvas><div id="notice"></div><div id="veil" hidden></div></article>
 <section id="actions"><button id="switchPad">分区</button><span id="status"></span><button id="play"></button><button id="reset">↻　重新开始</button></section>
 <div id="pad" role="group" aria-label="触屏方向键"><button type="button" id="padw" aria-label="向上" style="--a:-45deg"></button><button type="button" id="pada" aria-label="向左" style="--a:-135deg"></button><button type="button" id="padd" aria-label="向右" style="--a:45deg"></button><button type="button" id="pads" aria-label="向下" style="--a:135deg"></button></div><div class="touchhelp">点击方向键或滑动转向，可切换居中和分区布局。
@@ -99,7 +99,7 @@ body.phone{display:block;overscroll-behavior-y:contain}
 <form id="join"><label for="pid">游戏 ID</label><input id="pid" placeholder="输入你的游戏 ID" autocomplete="off" maxlength="12" required>
 <p id="privacy"></p><p id="err" role="alert"></p><button id="submitID">进入游戏</button></form>
 <h2 id="topTitle">本机榜 · TOP 10</h2><p id="result"></p><p id="netInfo" role="status" style="color:#9ae5ca"></p><div id="ranking"></div>
-<p id="rule">每个 ID 只保留最高通关分。同分按先达到的顺序排列。</p><button id="refresh">刷新并补传</button>
+<p id="rule">每人保留最高通关分，同分先到优先。单局限 10 分钟，开局后 24 小时内可补传。</p><button id="refresh">刷新并补传</button>
 </dialog>
 <script>
 'use strict';
@@ -155,8 +155,8 @@ for(let x=0;x<=1200;x+=15)for(let y=0;y<=720;y+=15){g.fillStyle='#b8e2ee23';g.fi
 g.strokeStyle='#ccbe9977';g.lineWidth=3;g.strokeRect(0,0,1200,720);
 
 let body,food,dir,q,state,points,elapsed,last=0,particles,high=0;
-const BOARD_URL = "https://silk-vault-api.jjwd139-z.workers.dev/";
-const online=BOARD_URL!=='' && location.protocol==='https:';
+const BOARD_URL='https://silk-vault-api.jjwd139-z.workers.dev/api/';
+const online=location.protocol==='https:';
 const storeKey='silk-top-v8',lobby=$('lobby'),valid=id=>typeof id==='string'&&/^[a-zA-Z0-9_一-鿿-]{1,12}$/.test(id);
 let user='',memory=[],seq=0,persistent=true;
 function read(){
@@ -181,95 +181,91 @@ function paint(rows,scope){
  list.append(row)
  });
 }
-// 可选：填入同一个 Worker 的已验证自定义域名，例如 https://rank.example.com/
-const CUSTOM_BOARD_URL = "";
-const routes=[...new Set([CUSTOM_BOARD_URL,BOARD_URL].filter(Boolean))];
-const queueKey='silk-pending-v1',cacheKey='silk-cache-v1';
-let pending=[],cache=null,busy=false,retryTimer=0,attempt=0,again=false;
-const goodEntry=r=>r&&valid(r.id)&&Number.isInteger(r.score)&&r.score>0&&r.score<=38400&&r.score%10===0;
-const goodList=a=>Array.isArray(a)&&a.length<=10&&a.every(goodEntry);
-function restore(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}}
-function save(k,x){try{localStorage.setItem(k,JSON.stringify(x));return true}catch{return false}}
-let stored=restore(queueKey);
-if(Array.isArray(stored))pending=stored.filter(goodEntry);
-let snapshot=restore(cacheKey);
-if(snapshot&&goodList(snapshot.rows)&&Number.isFinite(snapshot.time))cache=snapshot;
-const netInfo=$('netInfo');
-function statusLine(msg){
- netInfo.textContent=msg+(pending.length?' · '+pending.length+' 个 ID 待上传'+(persistent?'':'（仅本次打开有效）'):'');
-}
-function cached(){
- if(online&&cache)paint(cache.rows,'联网榜快照');
- else paint(read(),persistent?'本机榜':'临时榜')
-}
-async function requestRank(post){
- let last;
- for(const url of routes){
- const controller=typeof AbortController==='function'?new AbortController():null;
- let timer;
- const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>{controller?.abort();reject(Error('连接超时'))},15000)});
+const sessionStore='sv10-device', cacheStore='sv10-cache',queueStore='sv10-queue';
+function readJSON(k,defaultVal){try{return JSON.parse(localStorage.getItem(k))??defaultVal}catch{return defaultVal}}
+function persist(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
+let device=readJSON(sessionStore,null);
+if(!device&&online){device=crypto.randomUUID();if(!persist(sessionStore,device))device=null}
+let backlog=readJSON(queueStore,[]),ticket=null,historyCode='',loading=false,beginWanted=false,serial=0,syncing=false,timer=null;
+const noticeBox=$('netInfo');
+async function api(path,data){
+ const control=new AbortController(),timeout=setTimeout(()=>control.abort(),path==='start'?6500:18000);
  try{
- const run=async()=>{
- const res=await fetch(url,{method:post?'POST':'GET',cache:'no-store',credentials:'omit',body:post?JSON.stringify(post):undefined,signal:controller?.signal});
- if(!res.ok)throw Error('HTTP '+res.status);
- const rows=await res.json();if(!goodList(rows))throw Error('数据格式异常');return rows
- };
- return await Promise.race([run(),timeout])
- }catch(e){last=e}finally{clearTimeout(timer)}
- }
- throw last
+ const res=await fetch(BOARD_URL+path,{method:data?'POST':'GET',cache:'no-store',credentials:'omit',body:data?JSON.stringify(data):undefined,signal:control.signal});
+ if(!res.ok){const err=new Error('HTTP '+res.status);err.code=res.status;throw err}
+ return await res.json()
+ }finally{clearTimeout(timeout)}
 }
-async function loadRanking(post=null){
- if(!online){cached();statusLine('离线版 · 仅保存本机成绩');return}
- if(post&&goodEntry(post)){
- const old=pending.find(r=>r.id===post.id);
- if(old)old.score=Math.max(old.score,post.score);else pending.push({...post});
- if(!save(queueKey,pending))persistent=false;
- }
- if(busy){if(post)again=true;return}
- clearTimeout(retryTimer);busy=true;cached();
+function queueWin(){
+ if(!ticket||historyCode.length>5455)return false;
+ backlog.push({run:ticket.run,moves:historyCode,ms:age});ticket=null;
+ persist(queueStore,backlog);return true
+}
+async function loadRanking(){
+ if(!online||!device){paint(read(),'本机练习榜');noticeBox.textContent='离线练习，不计入联网榜。';return}
+ if(syncing)return;
+ syncing=true;clearTimeout(timer);
+ const cache=readJSON(cacheStore,null);
+ if(Array.isArray(cache))paint(cache,'已验证榜快照');
+ noticeBox.textContent=backlog.length?'正在复核通关记录…':'正在同步…';
+ let msg='',rows;
  try{
- if(window.navigator?.onLine===false)throw Error('离线');
- statusLine('同步中，可直接开始游戏');
  do{
- let item=pending.length?{...pending[0]}:null;
- const rows=await requestRank(item);
- cache={rows,time:Date.now()};save(cacheKey,cache);
- if(item){
- pending=pending.filter(r=>r.id!==item.id||r.score>item.score);
- save(queueKey,pending)
+ const item=backlog[0];
+ try{
+ const data=await api(item?'finish':'top',item?{...item,device}:null);
+ if(item&&data.progress===true){noticeBox.textContent='服务端正在分段复核，请稍候…';continue}
+ if(!Array.isArray(data.rows))throw Error('bad response');
+ rows=data.rows;
+ if(item){msg='复核通过 · '+data.score+' 分';backlog.shift();persist(queueStore,backlog)}
+ }catch(e){
+ if(!item||![400,403,404,409,410,422].includes(e.code))throw e;
+ msg=e.code===409?'该 ID 已由其他设备取得，请换一个 ID。':'对局过期或复核未通过，未入榜。';
+ backlog.shift();persist(queueStore,backlog);rows=null
  }
- paint(rows,'联网榜');statusLine('已同步 · '+new Date().toLocaleTimeString());
- }while(pending.length);
- attempt=0;again=false
- }catch(err){
- cached();
- const why=err.message==='离线'?'当前离线':err.message==='连接超时'?'连接超时':err.message.startsWith('HTTP ')?err.message:'连接失败';
- statusLine(why+' · '+(cache?'上次更新 '+new Date(cache.time).toLocaleString():'仅显示本机成绩')+' · 可继续玩');
- if(attempt<3||pending.length){
- const delay=[3000,12000,45000,120000][Math.min(attempt++,3)];
- retryTimer=setTimeout(()=>{if(!document.hidden)loadRanking()},delay)
- }
- }finally{
- busy=false;
- if(again){again=false;loadRanking()}
- }
+ }while(backlog.length||!rows);
+ persist(cacheStore,rows);paint(rows,'已验证榜');noticeBox.textContent=msg||'已同步 · 仅收录服务端复核通过的成绩';
+ }catch{
+ if(!cache)paint(read(),'本机记录');
+ noticeBox.textContent=backlog.length?'暂时无法复核，待补传 '+backlog.length+' 局。':'网络不可用，暂未更新。';
+ if(backlog.length)timer=setTimeout(()=>{if(!document.hidden)loadRanking()},45000)
+ }finally{syncing=false}
 }
-function reconnect(){
- if(!online||document.hidden)return;
- if(pending.length||lobby.open){attempt=0;loadRanking()}
+addEventListener('online',()=>loadRanking());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&backlog.length)loadRanking()});
+function randomPlay(){roll=(Math.imul(1664525,roll)+1013904223)>>>0;return roll/4294967296}
+let roll=1;
+async function reset(s=1){
+ const tag=++serial;
+ ticket=null;historyCode='';beginWanted=s===1;
+ loading=online&&!!user&&!!device;
+ roll=1;initialize(0);
+ if(loading){
+ play.textContent='连接中';$('status').textContent='准备排位';
+ try{
+ const info=await api('start',{id:user,device});
+ if(tag!==serial)return;
+ if(!info.run||!Number.isInteger(info.seed))throw Error();
+ ticket=info;roll=info.seed;
+ }catch(e){
+ if(tag!==serial)return;
+ if(e.code===409){loading=false;user="";openBoard(true);$('err').textContent='该 ID 已在其他浏览器登记，请更换 ID。';return}
+ roll=Math.floor(Math.random()*4294967296)
+ }
+ }
+ loading=false;initialize(beginWanted&&!lobby.open&&!document.hidden?1:0);
+ if(!ticket&&user)announce('练习局 · 本局不上榜',3500)
 }
-addEventListener('online',reconnect);
-document.addEventListener('visibilitychange',reconnect);
+
 function openBoard(edit=false,submit=false){
  if(state===1)mode(2);
  $('join').hidden=!edit;$('closeBoard').hidden=!user;$('err').textContent='';
  $('titleID').textContent=edit?'幽冥游蛇':'结算排行';
- $('privacy').textContent='1–12 位中文、字母、数字、下划线或短横线。'+(online?'通关后 ID 和分数会公开，断网时暂存并自动补传。同名合并，请勿使用真实姓名。':'记录保存在本浏览器，同名玩家共用成绩。');
+ $('privacy').textContent='1–12 位中文、字母、数字、下划线或短横线。'+(online?'首个验证通关的浏览器绑定该 ID，清除网站数据后无法找回。公开昵称与成绩，勿填真名。':'记录保存在本浏览器，同名玩家共用成绩。');
  $('result').textContent=!edit&&state>=3?user+' · 本局 '+points+' 分'+(points===0?'，未通关不上榜。':''):'';
  if(edit){try{$('pid').value=user||localStorage.getItem('silk-last-id')||''}catch{}}
  if(!lobby.open)lobby.showModal();
- loadRanking(submit?{id:user,score:points}:null)
+ if(submit&&!queueWin())$('result').textContent+=' · 练习或超时，未上榜';loadRanking()
 }
 $('join').onsubmit=e=>{
  e.preventDefault();const id=$('pid').value.trim();
@@ -296,7 +292,7 @@ $('veil').hidden=s<2;
 if(s>=2)$('veil').innerHTML=['','','已暂停','游戏结束 · '+reason+'','狂欢结束 · 通关！'][s]+ '<p>剩余 '+body.length+' 节　·　得分 '+points+(phone?'　·　点击右侧按钮':'　·　空格')+(s===2?'继续':'重开')+'</p>' 
  if(s>=3)openBoard(false,s===4&&points>0)
 }
-function toggle(){if(state>=3)reset();else mode(state===1?2:1)}
+function toggle(){if(loading){beginWanted=true;return}if(state>=3)reset();else mode(state===1?2:1)}
 const promptReset=$('restartPrompt');
 let wasRunning=false;
 function restart(){
@@ -315,7 +311,7 @@ promptReset.oncancel=e=>{e.preventDefault();keep()};
 $('keepGame').onclick=keep;
 $('confirmReset').onclick=()=>{promptReset.close();reset()};
 play.onclick=toggle;$('reset').onclick=restart;
-function turn(x,y){if(phone)[x,y]=[y,-x];if(state===0)mode(1);let d=q.at(-1)||dir;if(state===1&&q.length<2&&x*d.x+y*d.y===0)q.push({x,y})}
+function turn(x,y){if(loading){beginWanted=true;return}if(phone)[x,y]=[y,-x];if(state===0)mode(1);let d=q.at(-1)||dir;if(state===1&&q.length<2&&x*d.x+y*d.y===0)q.push({x,y})}
 const keys={w:[0,-1],a:[-1,0],s:[0,1],d:[1,0],arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0]};
 for(const k of ['w','a','s','d']){
  const btn=$('pad'+k);
@@ -357,19 +353,19 @@ addEventListener('resize',layout);
 
 let start;board.onpointercancel=()=>{start=null};board.onpointerdown=e=>{start=e;board.setPointerCapture(e.pointerId)};
 board.onpointerup=e=>{if(!start)return;let x=e.clientX-start.clientX,y=e.clientY-start.clientY;start=null;if(Math.max(Math.abs(x),Math.abs(y))>12)Math.abs(x)>Math.abs(y)?turn(Math.sign(x),0):turn(0,Math.sign(y))};
-const tau=2*Math.PI, P=(x,y)=>({x,y}),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),
+const tau=2*Math.PI, P=(x,y)=>({x,y}),dist=(a,b)=>Math.sqrt((a.x-b.x)**2+(a.y-b.y)**2),
 polar=(p,a,r)=>P(p.x+r*Math.cos(a),p.y+r*Math.sin(a)),mix=(a,b,f)=>P(a.x+(b.x-a.x)*f,a.y+(b.y-a.y)*f);
 let age,boss,legs,shots,reason,nextSwing,nextShot,aim,cleared,clock,carry;
 function bean(){
  if(boss)return;
  for(let i=0;i<200;i++){
- let p=P(Math.floor(Math.random()*80),Math.floor(Math.random()*48));
+ let p=P(Math.floor(randomPlay()*80),Math.floor(randomPlay()*48));
  if(!body.some(b=>same(b,p))&&!food.some(b=>same(b,p))&&(!boss||dist(boss,p)>4)){food.push(p);return}
  }
 }
 let dash,nextDash,lastShot,landing,deadline,eaten,immune,notice,until,hitAt;
 function announce(s,ms=1400){notice=s;until=age+ms}
-function reset(s=1){
+function initialize(s=1){
  dash=null;nextDash=Infinity;lastShot=-Infinity;landing=null;deadline=0;eaten=immune=until=0;hitAt=-5000;notice='';
  body=Array.from({length:13},(_,i)=>P(25-i,31));dir=P(1,0);q=[];age=elapsed=points=carry=0;
  boss=null;legs=[];shots=[];particles=[];aim=null;reason='';cleared=false;
@@ -382,7 +378,7 @@ function hud(){
  $('phase').style.color=boss&&eaten>=8?'#ff987a':'#e6d2a6';
  $('hint').textContent=boss?(dash?(age<dash.go?'冲刺预警 '+((dash.go-age)/1000).toFixed(1)+' 秒':'冲刺中'):aim!==null?'蛛网将至':legs.some(l=>l.hot)?'避开红腿':'吞噬金球'):landing?'避开红色预警区':cleared?'收集金色萤籽':'收集萤籽';
  if(phone){$('life').textContent=body.length+'节 / '+points+'分';if(boss)$('phase').textContent=(eaten>=8?'狂暴 ':'蛛后 ')+eaten+'/16 · 豆 '+food.length}
- $('notice').textContent=age<until?notice:''
+ $('notice').textContent=age<until?notice:'';if((!ticket||age>600000)&&!loading&&state<3)$('phase').textContent='练习 · '+$('phase').textContent
 }
 function spawn(h){
  boss=landing||P(h.x<40?52:27,23);landing=null;
@@ -393,6 +389,7 @@ function spawn(h){
 function geometry(l,center=boss){
  let t=age-l.start,w=l.fury?600:850,d=l.fury?1800:2600;
  l.warn=t>=0&&t<w;l.hot=t>=w&&t<w+d;
+ if(!l.hot&&l.base===center&&l.rest&&l.whole===l.outer)return; l.base=center;l.rest=!l.hot;l.whole=l.outer;
  let a=l.a+(l.hot?.195*l.sign*Math.sin(tau*(t-w)/d):0);
  l.inner=polar(center,a-.055*l.sign,7.3);l.far=polar(center,a+.065*l.sign,13.4);l.tip=polar(center,a-.06*l.sign,18.8);
  l.k=l.outer?l.far:l.inner;
@@ -425,7 +422,7 @@ function combat(h,dt){
  if(!dash&&age>=nextDash)prepareDash(h);
  if(dash){
  const t=Math.max(0,Math.min(1,(age-dash.go)/600));
- boss=mix(dash.from,dash.to,t*t*(3-2*t));
+ if(t>0)boss=mix(dash.from,dash.to,t*t*(3-2*t));
  if(age>=dash.stop){
  dash=null;nextSwing=age+600;
  nextShot=Math.max(nextShot,age+(eaten>=8?800:1000));
@@ -433,7 +430,7 @@ function combat(h,dt){
  }
  if(!dash&&age>=nextSwing){
  let fury=eaten>=8,pool=legs.slice(),n=Math.ceil(pool.length/2);
- while(n--){let l=pool.splice(Math.floor(Math.random()*pool.length),1)[0];l.start=age;l.fury=fury}
+ while(n--){let l=pool.splice(Math.floor(randomPlay()*pool.length),1)[0];l.start=age;l.fury=fury}
  nextSwing=age+(fury?2750:4050)
  }
  for(let l of [...legs]){
@@ -465,7 +462,7 @@ function party(){
  for(let i=0;i<3840;i++)if(!used.has(i))free.push(i);
  food=[];
  while(food.length<480&&free.length){
- let j=Math.floor(Math.random()*free.length),k=free[j];free[j]=free.at(-1);free.pop();food.push(P(k%80,Math.floor(k/80)))
+ let j=Math.floor(randomPlay()*free.length),k=free[j];free[j]=free.at(-1);free.pop();food.push(P(k%80,Math.floor(k/80)))
  }
 }
 function inbound(h){return h.x>=0&&h.x<80&&h.y>=0&&h.y<48}
@@ -478,7 +475,10 @@ function rebound(){
 const head=()=>body.length?P(body[0].x+dir.x*elapsed/110,body[0].y+dir.y*elapsed/110):P(-10,-10);
 function tick(){
  if(state!==1)return;
- age+=10;if(cleared&&age>=deadline){until=0;mode(4);return}if(!elapsed&&q.length)dir=q.shift();
+ age+=10;if(cleared&&age>=deadline){until=0;mode(4);return}if(!elapsed){
+ if(q.length)dir=q.shift();
+ if(historyCode.length<=5455)historyCode+=dir.x===1?'R':dir.x===-1?'L':dir.y===1?'D':'U';
+}
  elapsed+=10;
  if(elapsed===110){
  let h=head();elapsed=0;
