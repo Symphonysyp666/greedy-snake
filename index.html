@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>幽冥游蛇 · THE SILK VAULT  ·  09.5</title>
+<title>幽冥游蛇 · THE SILK VAULT  ·  09.6</title>
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#201538,transparent 70%),#070811;color:white;font:14px system-ui,"Microsoft YaHei",sans-serif}
 main{width:min(94vw,1200px,calc((100svh - 280px)*1.66));min-width:min(94vw,510px);padding:18px 0}
@@ -72,19 +72,14 @@ body.phone{display:block;overscroll-behavior-y:contain}
 .phone #stage.center #padd{grid-area:2/3!important}
 .phone #stage.center #pads{grid-area:3/2!important}
 .phone #stage.center #pad:after{content:'✧';grid-area:2/2;place-self:center;color:#93cfc1;font-size:22px}
-.phone #stage.center #actions{grid-area:4/1/5/3;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-self:center;pointer-events:none}
-.phone #stage.center #actions button{pointer-events:auto;width:var(--side);font-size:12px;padding:3px}
-.phone .center #play{grid-area:1/1}
-.phone .center #reset{grid-area:1/2;justify-self:end}
-.phone .center #switchPad{grid-area:2/1}
-.phone #stage:not(.center) #pad{grid-template-columns:repeat(2,18%) 1fr repeat(2,18%)}
-#restartPhone{display:none}
-.phone #actions #reset,.phone #players #who:disabled{display:none}
-.phone #players #who:disabled ~ #restartPhone{display:block;color:#ffcbb8;border-color:#875949;background:#302329;min-height:38px}
-.phone #stage.center #actions #switchPad{grid-area:1/2;justify-self:end}
-.phone #stage.center #actions button{min-height:44px;white-space:nowrap}
-.phone #stage.center #actions{align-self:start;margin-top:8px}
-.phone #stage.center #pad{gap:5px}
+.phone #stage article{transform:translateX(-30px)}
+.phone #stage #actions{grid-area:3/1/4/3;justify-self:center;align-self:center;transform:translateX(calc(var(--mapWidth) / 2 + 6px));width:48px;display:flex;flex-direction:column;gap:16px;margin:0}
+.phone #stage #actions button{flex:none;width:48px;min-width:0;min-height:52px;font-size:14px;padding:5px 6px;letter-spacing:1px;line-height:1.5;border-radius:11px}
+.phone #stage #reset{order:2;color:#ffc7ad;background:#302329;border:1px solid #935e4e}
+.phone #stage #play{order:1}
+.phone #stage #switchPad{order:3;font-size:12px;min-height:44px}
+.phone #stage.center #pad{grid-template-columns:var(--long) var(--btnH) var(--long);grid-template-rows:var(--tall) var(--btnH) var(--tall);gap:5px}
+.phone #stage.center #pad #padw,.phone #stage.center #pad #pads{height:var(--tall)}
 .phone #stage:not(.center) #pad{grid-template-columns:repeat(2,20%) 1fr repeat(2,20%)}
 .phone #stage #pad button:before{width:clamp(15px,calc(var(--btnH) * .29),23px);height:clamp(15px,calc(var(--btnH) * .29),23px)}
 #restartPrompt section{margin:18px 0 0;gap:16px}
@@ -92,7 +87,7 @@ body.phone{display:block;overscroll-behavior-y:contain}
 #keepGame{background:#a9ead7;color:#0a2832}
 #confirmReset{color:#ffb69f;border-color:#b57766}
 </style>
-<main id="stage"><header><div><h1>幽冥<i>游蛇</i></h1><small>THE SILK VAULT  ·  09.5</small></div><aside><div>当前得分<b id="score">0000</b></div><div>个人最佳<b id="best"></b></div></aside></header><div id="players"><button id="who">游戏 ID</button><button id="showBoard">排行榜</button><button id="restartPhone">重新开始</button></div>
+<main id="stage"><header><div><h1>幽冥<i>游蛇</i></h1><small>THE SILK VAULT  ·  09.6</small></div><aside><div>当前得分<b id="score">0000</b></div><div>个人最佳<b id="best"></b></div></aside></header><div id="players"><button id="who">游戏 ID</button><button id="showBoard">排行榜</button></div>
 <section id="hud" style="font-weight:bold;color:#ffdb85;margin:10px 0;font-size:clamp(11px,1.5vw,15px)"><span id="life"></span><span id="phase"></span><span id="hint"></span></section><article><canvas width="1200" height="720" id="board"></canvas><div id="notice"></div><div id="veil" hidden></div></article>
 <section id="actions"><button id="switchPad">分区</button><span id="status"></span><button id="play"></button><button id="reset">↻　重新开始</button></section>
 <div id="pad" role="group" aria-label="触屏方向键"><button type="button" id="padw" aria-label="向上" style="--a:-45deg"></button><button type="button" id="pada" aria-label="向左" style="--a:-135deg"></button><button type="button" id="padd" aria-label="向右" style="--a:45deg"></button><button type="button" id="pads" aria-label="向下" style="--a:135deg"></button></div><div class="touchhelp">点击方向键或滑动转向，可切换居中和分区布局。
@@ -296,9 +291,9 @@ function mode(s){
  if(s===3||s===4)scores(true);
 state=s;$('who').disabled=s===1||s===2;$('status').textContent=['准备就绪','游玩中','已暂停','本局结束','已通关'][s];
 play.textContent=['▶　开始游戏','Ⅱ　暂停','▶　继续游戏','▶　再玩一局','▶　再玩一局'][s];
-if(phone&&center)play.textContent=['开始','暂停','继续','再玩','再玩'][s];
+if(phone)play.textContent=['开始','暂停','继续','再玩','再玩'][s];
 $('veil').hidden=s<2;
-if(s>=2)$('veil').innerHTML=['','','已暂停','游戏结束 · '+reason+'','狂欢结束 · 通关！'][s]+ '<p>剩余 '+body.length+' 节　·　得分 '+points+(phone?'　·　点击下方按钮':'　·　空格')+(s===2?'继续':'重开')+'</p>' 
+if(s>=2)$('veil').innerHTML=['','','已暂停','游戏结束 · '+reason+'','狂欢结束 · 通关！'][s]+ '<p>剩余 '+body.length+' 节　·　得分 '+points+(phone?'　·　点击右侧按钮':'　·　空格')+(s===2?'继续':'重开')+'</p>' 
  if(s>=3)openBoard(false,s===4&&points>0)
 }
 function toggle(){if(state>=3)reset();else mode(state===1?2:1)}
@@ -319,7 +314,7 @@ function keep(){
 promptReset.oncancel=e=>{e.preventDefault();keep()};
 $('keepGame').onclick=keep;
 $('confirmReset').onclick=()=>{promptReset.close();reset()};
-play.onclick=toggle;$('reset').onclick=restart;$('restartPhone').onclick=restart;
+play.onclick=toggle;$('reset').onclick=restart;
 function turn(x,y){if(phone)[x,y]=[y,-x];if(state===0)mode(1);let d=q.at(-1)||dir;if(state===1&&q.length<2&&x*d.x+y*d.y===0)q.push({x,y})}
 const keys={w:[0,-1],a:[-1,0],s:[0,1],d:[1,0],arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0]};
 for(const k of ['w','a','s','d']){
@@ -347,11 +342,14 @@ function layout(){
  const width=phone?720:1200;
  if(board.width!==width){board.width=width;board.height=phone?1200:720}
  stage.classList.toggle('center',center);
- if(phone&&center)play.textContent=['开始','暂停','继续','再玩','再玩'][state];
+ if(phone)play.textContent=['开始','暂停','继续','再玩','再玩'][state];
  $('switchPad').textContent=center?'分区':'居中';
- const keyHeight=center?Math.round(Math.max(50,Math.min(82,h*.077,w*.178))):Math.round(Math.min(89,Math.max(58,h*.092)));
- stage.style.setProperty('--side',Math.floor((Math.min(620,w*.97)-3*keyHeight-32)/2)+'px');
- const mapWidth=Math.floor(Math.min(w*.97,620,Math.max(165,(h-(center?3*keyHeight+14:keyHeight)-(center?88:141))*.6)));
+ $('reset').textContent=phone?'重新开始':'↻　重新开始';
+ const keyHeight=center?Math.round(Math.max(50,Math.min(82,h*.077,w*.178))):Math.round(Math.min(106,Math.max(70,h*.112)));
+ const tall=Math.round(keyHeight*1.2),long=Math.round(keyHeight*1.43);
+ stage.style.setProperty('--long',long+'px');
+ stage.style.setProperty('--tall',tall+'px');
+ const mapWidth=Math.floor(Math.min(Math.min(w*.97,620)-60,Math.max(146,(h-(center?2*tall+keyHeight+14:keyHeight)-88)*.6)));
  stage.style.setProperty('--btnH',keyHeight+'px');
  stage.style.setProperty('--mapWidth',mapWidth+'px')
 }
