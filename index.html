@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>幽冥游蛇 · THE SILK VAULT  ·  1.4</title>
+<title>幽冥游蛇 · THE SILK VAULT  ·  1.5</title>
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#201538,transparent 70%),#070811;color:white;font:14px system-ui,"Microsoft YaHei",sans-serif}
 main{width:min(94vw,1200px,calc((100svh - 280px)*1.66));min-width:min(94vw,510px);padding:18px 0}
@@ -88,7 +88,7 @@ body.phone{display:block;overscroll-behavior-y:contain}
 #confirmReset{color:#ffb69f;border-color:#b57766}
 canvas{image-rendering:pixelated}article,button,kbd,dialog{border-radius:4px}aside b{font-family:monospace}h1{ text-shadow:2px 3px #244051 }
 </style>
-<main id="stage"><header><div><h1>幽冥<i>游蛇</i></h1><small>THE SILK VAULT  ·  1.4</small></div><aside><div>当前得分<b id="score">0000</b></div><div>本机最佳<b id="best"></b></div></aside></header><div id="players"><button id="who">游戏 ID</button><button id="showBoard">排行榜</button></div>
+<main id="stage"><header><div><h1>幽冥<i>游蛇</i></h1><small>THE SILK VAULT  ·  1.5</small></div><aside><div>当前得分<b id="score">0000</b></div><div>本机最佳<b id="best"></b></div></aside></header><div id="players"><button id="who">游戏 ID</button><button id="showBoard">排行榜</button></div>
 <section id="hud" style="font-weight:bold;color:#ffdb85;margin:10px 0;font-size:clamp(11px,1.5vw,15px)"><span id="life"></span><span id="phase"></span><span id="hint"></span></section><article><canvas width="1200" height="720" id="board"></canvas><div id="notice"></div><div id="veil" hidden></div></article>
 <section id="actions"><button id="switchPad">分区</button><span id="status"></span><button id="play"></button><button id="reset">↻　重新开始</button></section>
 <div id="pad" role="group" aria-label="触屏方向键"><button type="button" id="padw" aria-label="向上" style="--a:-45deg"></button><button type="button" id="pada" aria-label="向左" style="--a:-135deg"></button><button type="button" id="padd" aria-label="向右" style="--a:45deg"></button><button type="button" id="pads" aria-label="向下" style="--a:135deg"></button></div><div class="touchhelp">点击方向键或滑动转向，可切换居中和分区布局。
@@ -152,14 +152,14 @@ for(let x of [0,1200]){
  g.restore()
 }
 g.fillStyle='#06152345';g.fillRect(0,0,1200,720);
-for(let x=0;x<=1200;x+=24)for(let y=0;y<=720;y+=24){g.fillStyle='#b8e2ee23';g.fillRect(x,y,1.4,1.4)}
+for(let x=0;x<=1200;x+=30)for(let y=0;y<=720;y+=30){g.fillStyle='#b8e2ee23';g.fillRect(x,y,1.4,1.4)}
 
 // Bake the cavern at quarter resolution for a crisp, stepped silhouette.
 const low=document.createElement('canvas');low.width=300;low.height=180;
 const lc=low.getContext('2d');lc.drawImage(bg,0,0,300,180);
 g.imageSmoothingEnabled=false;g.drawImage(low,0,0,1200,720);
 g.fillStyle='#04122847';g.fillRect(0,0,1200,720);
-for(let y=0;y<720;y+=24)for(let x=0;x<1200;x+=24){
+for(let y=0;y<720;y+=30)for(let x=0;x<1200;x+=30){
  g.fillStyle='#9cd8ff25';g.fillRect(x,y,2,2)
 }
 for(let i=0;i<4;i++){
@@ -196,7 +196,7 @@ function paint(rows,scope){
  list.append(row)
  });
 }
-const sessionStore='sv10-device', cacheStore='sv10-cache',queueStore='sv14-queue';
+const sessionStore='sv10-device', cacheStore='sv10-cache',queueStore='sv15-queue';
 function readJSON(k,defaultVal){try{return JSON.parse(localStorage.getItem(k))??defaultVal}catch{return defaultVal}}
 function persist(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
 let device=readJSON(sessionStore,null);
@@ -258,7 +258,7 @@ async function reset(s=1){
  if(loading){
  play.textContent='连接中';$('status').textContent='准备排位';
  try{
- const info=await api('start14',{id:user,device});
+ const info=await api('start15',{id:user,device});
  if(tag!==serial)return;
  if(!info.run||!Number.isInteger(info.seed))throw Error();
  ticket=info;roll=info.seed;
@@ -375,13 +375,13 @@ let age,boss,legs,shots,reason,nextSwing,nextShot,aim,cleared,clock,carry;
 function isolated(p){
  return !food.some(f=>{
  const dx=Math.abs(p.x-f.x),dy=Math.abs(p.y-f.y);
- return (dx<=1||dx===49)&&(dy<=1||dy===29)
+ return (dx<=1||dx===39)&&(dy<=1||dy===23)
  })
 }
 function bean(){
  if(boss)return;
  for(let i=0;i<200;i++){
- let p=P(Math.floor(randomPlay()*50),Math.floor(randomPlay()*30));
+ let p=P(Math.floor(randomPlay()*40),Math.floor(randomPlay()*24));
  if((!cleared||isolated(p))&&!body.some(b=>same(b,p))&&!food.some(b=>same(b,p))&&(!boss||dist(boss,p)>4)){food.push(p);return}
  }
 }
@@ -389,9 +389,9 @@ let dash,nextDash,lastShot,landing,deadline,eaten,immune,notice,until,hitAt;
 function announce(s,ms=1400){notice=s;until=age+ms}
 function initialize(s=1){
  dash=null;nextDash=Infinity;lastShot=-Infinity;landing=null;deadline=0;eaten=immune=until=0;hitAt=-5000;notice='';
- body=Array.from({length:13},(_,i)=>P(16-i,19));dir=P(1,0);q=[];age=elapsed=points=carry=0;
+ body=Array.from({length:13},(_,i)=>P(13-i,15));dir=P(1,0);q=[];age=elapsed=points=carry=0;
  boss=null;legs=[];shots=[];particles=[];aim=null;reason='';cleared=false;
- food=[P(20,19),P(25,19)];while(food.length<34)bean();
+ food=[P(17,15),P(21,15)];while(food.length<34)bean();
  scores();mode(s);hud()
 }
 function hud(){
@@ -485,15 +485,15 @@ function combat(h,dt){
 }
 function party(){
  deadline=age+20000;announce('蛛后已陨  ·  狂欢 20 秒',1700);
- let used=new Set(body.map(p=>50*p.y+p.x)),free=[];
- for(let i=0;i<1500;i++)if(!used.has(i))free.push(i);
+ let used=new Set(body.map(p=>40*p.y+p.x)),free=[];
+ for(let i=0;i<960;i++)if(!used.has(i))free.push(i);
  food=[];
  while(food.length<140&&free.length){
- let j=Math.floor(randomPlay()*free.length),k=free[j];free[j]=free.at(-1);free.pop();const p=P(k%50,Math.floor(k/50));if(isolated(p))food.push(p)
+ let j=Math.floor(randomPlay()*free.length),k=free[j];free[j]=free.at(-1);free.pop();const p=P(k%40,Math.floor(k/40));if(isolated(p))food.push(p)
  }
 }
-const wrap=p=>P((p.x+50)%50,(p.y+30)%30);
-const arena=p=>P((p.x+.5)*1.6-.5,(p.y+.5)*1.6-.5);
+const wrap=p=>P((p.x+40)%40,(p.y+24)%24);
+const arena=p=>P((p.x+.5)*2-.5,(p.y+.5)*2-.5);
 const head=()=>body.length?P(body[0].x+dir.x*elapsed/stepMs,body[0].y+dir.y*elapsed/stepMs):P(-10,-10);
 function tick(){
  if(state!==1)return;
@@ -614,7 +614,7 @@ function render(t){
  if(boss&&eaten>=8){c.fillStyle='#9d201922';c.fillRect(0,0,1200,720)}
  if(age-hitAt<300){c.fillStyle='#ff443532';c.fillRect(0,0,1200,720)}
  c.save();c.translate(7.5,7.5);c.scale(15,15);c.lineCap='round';
- c.save();c.translate(-.5,-.5);c.scale(1/15,1/15);
+ c.save();c.translate(-.5,-.5);c.scale(1/12,1/12);
  for(let p of food){
  const x=24*p.x+12,y=24*p.y+12;
  c.fillStyle=cleared?'#ffb63742':'#37ffc52b';c.fillRect(x-10,y-10,20,20);
@@ -626,13 +626,13 @@ function render(t){
  }
  c.restore();
  if(landing)preview();if(boss)spider();
- c.save();c.translate(-.5,-.5);c.scale(1/15,1/15);
+ c.save();c.translate(-.5,-.5);c.scale(1/12,1/12);
  const delta=(n,w)=>n>w/2?n-w:n< -w/2?n+w:n;
  for(let i=body.length-1;i>=0;i--){
  const a=body[i],b=i?body[i-1]:P(a.x+dir.x,a.y+dir.y);
- const dx=delta(b.x-a.x,50),dy=delta(b.y-a.y,30);
+ const dx=delta(b.x-a.x,40),dy=delta(b.y-a.y,24);
  const x=Math.round(12+24*(a.x+dx*elapsed/stepMs)),y=Math.round(12+24*(a.y+dy*elapsed/stepMs));
- const X=x<16?[x,x+1200]:x>1184?[x,x-1200]:[x],Y=y<16?[y,y+720]:y>704?[y,y-720]:[y];
+ const X=x<16?[x,x+960]:x>944?[x,x-960]:[x],Y=y<16?[y,y+576]:y>560?[y,y-576]:[y];
  for(let u of X)for(let v of Y){
  c.save();c.translate(u,v);c.rotate(Math.atan2(dy,dx));
  if(i){
