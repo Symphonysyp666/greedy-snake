@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>幽冥游蛇 · THE SILK VAULT  ·  2.2</title>
+<title>幽冥游蛇 · THE SILK VAULT  ·  2.2.1</title>
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#201538,transparent 70%),#070811;color:white;font:14px system-ui,"Microsoft YaHei",sans-serif}
 main{width:min(94vw,1200px,calc((100svh - 280px)*1.66));min-width:min(94vw,510px);padding:18px 0}
@@ -125,18 +125,50 @@ canvas{image-rendering:pixelated}article,button,kbd,dialog{border-radius:4px}asi
 .phone #stage #skills{grid-template-columns:repeat(auto-fit,minmax(44px,1fr))}
 .phone #skills button{padding:5px 0;font-size:clamp(10px,2.85vw,13px)}
 .phone #stage #bag{overflow-wrap:anywhere}
+#rulesOpen,#rulesLobby{display:none}
+.phone #stage .touchhelp,.phone #stage>p,.phone #lobby #intro,.phone #lobby #rule{display:none}
+.phone #players #rulesOpen,.phone #lobby #rulesLobby{display:inline-flex;align-items:center;justify-content:center;color:#98f1da;border-color:#47887f;background:#143338;min-width:42px}
+.phone #players #who{max-width:clamp(52px,calc(97vw - 230px),26vw);min-width:0}
+.phone #players button{padding-inline:5px}
+.phone #players #showBoard,.phone #players #rulesOpen{flex-shrink:0}
+.phone #lobby #rulesLobby{margin:0 0 10px}
+#guide{width:min(94vw,460px);padding:0;max-height:86vh;max-height:86dvh;background:#0c1c28;border:1px solid #829995;color:#dae7e7;border-radius:14px}
+#guide header{position:sticky;top:0;background:#132c39;padding:12px 16px;border-bottom:1px solid #37525e;margin:0}
+#guide h2{margin:0;font-size:20px}
+#guide button{color:#a6f8df;padding:6px 13px}
+#guide div{padding:0 18px 18px}
+#guide h3{color:#f3d8a1;margin:17px 0 5px;font-size:16px}
+#guide p{font-size:14px;line-height:1.72;margin:4px 0 10px;color:#c0d4df}
+#guide summary{color:#97eed6;cursor:pointer;padding:12px 0;font-weight:bold;border-top:1px solid #314652}
+#guide strong{color:#f4dfb8}
 </style>
-<main id="stage"><header><div><h1>幽冥<i>游蛇</i></h1><small>THE SILK VAULT  ·  2.2</small></div><aside><div>当前得分<b id="score">0000</b></div><div>本机最佳<b id="best"></b></div></aside></header><div id="players"><button id="who">游戏 ID</button><button id="showBoard">排行榜</button></div>
+<main id="stage"><header><div><h1>幽冥<i>游蛇</i></h1><small>THE SILK VAULT  ·  2.2.1</small></div><aside><div>当前得分<b id="score">0000</b></div><div>本机最佳<b id="best"></b></div></aside></header><div id="players"><button id="who">游戏 ID</button><button type="button" id="rulesOpen" aria-haspopup="dialog" aria-controls="guide">规则</button><button id="showBoard">排行榜</button></div>
 <section id="hud" style="font-weight:bold;color:#ffdb85;margin:10px 0;font-size:clamp(11px,1.5vw,15px)"><span id="life"></span><span id="phase"></span><span id="hint"></span></section><article><canvas width="1200" height="720" id="board"></canvas><div id="notice"></div><div id="veil" hidden></div><div id="timer"></div><div id="buffs"></div></article>
 <section id="actions"><button id="switchPad">分区</button><span id="status"></span><button id="play"></button><button id="reset">↻　重新开始</button></section>
 <div id="skills"></div><div id="bag"></div><div id="pad" role="group" aria-label="触屏方向键"><button type="button" id="padw" aria-label="向上" style="--a:-45deg"></button><button type="button" id="pada" aria-label="向左" style="--a:-135deg"></button><button type="button" id="padd" aria-label="向右" style="--a:45deg"></button><button type="button" id="pads" aria-label="向下" style="--a:135deg"></button></div><div class="touchhelp">第一关 1 分钟 · 累计新增 30 / 60 / 90 节选道具。第二关每新增 30 节再选（狂欢除外），60 秒后蛛后登场。
 </div><footer><span><kbd>W A S D</kbd> 或 <kbd>↑ ← ↓ →</kbd> 转向</span><span><kbd>空格</kbd> 开始 / 暂停</span><span><kbd>R</kbd> 重开</span><span><em>◆</em> 每节 10 分</span></footer><p style="margin:12px 0;color:#c3bfdc">第一关限时 1 分钟，累计新增 30、60、90 节时各选一次道具。商店后进入第二关，从零累计，每新增 30 节奖励一次，狂欢期间停止发放，60 秒后蛛后登场。主动技能按数字键或点击使用。四边相通，穿边不扣血。蛇长即生命，每节 10 分。蛛后降临前 5 秒避开红色轮廓。橙色箭头预警 2 秒后蛛后直线冲刺，注意避开随行的蛛腿。战斗期间萤籽不再补充。先吃外侧金球，再吃同腿内侧的金球。第 8 颗触发狂暴，第 16 颗击败蛛后。所有蛛腿（含静止腿）、蛛身、蛛网弹均扣 9 节，受击后获得 0.75 秒护佑。自撞时从撞到的那一节起，直到尾尖全部丢失，每节扣 10 分。击败蛛后后有 20 秒收集 93 颗分散的萤籽，按剩余长度结算。最高分仅记录结束时的得分。
 </p></main>
+<dialog id="guide" aria-labelledby="guideTitle">
+<header><h2 id="guideTitle">游戏规则</h2><button type="button" id="guideClose" autofocus>关闭</button></header>
+<div><h3>移动与计分</h3>
+<p>点方向键或在地图上滑动转向，四边相通。点右侧“分区”或“居中”切换按键布局。获得主动技能后，点击方向键上方的技能按钮释放。</p>
+<p>开局 1 节，每节 10 分。撞到自己时，从撞到的那一节到尾尖全部断掉。长度归零即失败。结算按剩余的计分长度计算。</p>
+<h3>Ⅰ　萤光育场 · 60 秒</h3>
+<p>累计新增 30、60、90 节时，各免费选一次道具。初始长度不计入增长，受伤不扣进度。选择后倒数 3 秒继续。</p>
+<p>时间到后进入商店。用身体长度购买未获得的道具，至少留 1 节。也可以直接点“结束购买”。</p>
+<h3>Ⅱ　蛛后巢穴</h3>
+<p>蛇身从边缘逐节展开。增长进度重新从零计算，每新增 30 节再选一次道具。暴击按实际增长计算，过滤器攒满 20 颗才计入进度。</p>
+<p>第 55 秒出现红色预警，第 60 秒蛛后降临，普通豆子停止补充。先吃每条腿外侧的金球，再吃内侧。吃下第 8 颗后蛛后狂暴，吃完 16 颗获胜。</p>
+<p>蛛腿即使静止也会造成伤害。碰到蛛腿、蛛身或蛛网弹扣 9 节，随后无敌 0.75 秒。橙色箭头出现 2 秒后蛛后冲刺。</p>
+<h3>狂欢与排行榜</h3>
+<p>击败蛛后后有 20 秒收集金豆。已获得的技能仍可使用，期间不再获得新道具。联网通关后按结算分排名，每人保留最高分，同分先到优先。练习局只计本机成绩。</p>
+<p>单局有效游戏时间最多 10 分钟可上榜，开局后 24 小时内可补传。</p>
+<details id="gearList"><summary>查看 12 件道具与冷却时间</summary><section id="gearNotes" style="display:block;margin:0"></section></details></div></dialog>
 <dialog id="restartPrompt" aria-labelledby="askReset"><h2 id="askReset">重新开始本局？</h2><p id="resetNote"></p><section><button autofocus id="keepGame">取消</button><button id="confirmReset">确认重开</button></section></dialog>
 <dialog id="pick" aria-labelledby="pickTitle"><div id="pickType"></div><h2 id="pickTitle"></h2><p id="pickNote"></p><div id="options"></div><p id="kit"></p><button id="done">结束购买 · 进入第二关 →</button></dialog>
 <dialog id="lobby" aria-labelledby="titleID">
 <button id="closeBoard">返回</button><h2 id="titleID">幽冥游蛇</h2>
-<form id="join"><p id="intro">Ⅰ　萤光育场 · 60 秒攒长度，累计新增 30 / 60 / 90 节选道具。<br>Ⅱ　蛛后巢穴 · 每新增 30 节再选（狂欢除外），60 秒后迎战蛛后。</p><label for="pid">游戏 ID</label><input id="pid" placeholder="输入你的游戏 ID" autocomplete="off" maxlength="12" required>
+<button type="button" id="rulesLobby" aria-haspopup="dialog" aria-controls="guide">游戏规则</button><form id="join"><p id="intro">Ⅰ　萤光育场 · 60 秒攒长度，累计新增 30 / 60 / 90 节选道具。<br>Ⅱ　蛛后巢穴 · 每新增 30 节再选（狂欢除外），60 秒后迎战蛛后。</p><label for="pid">游戏 ID</label><input id="pid" placeholder="输入你的游戏 ID" autocomplete="off" maxlength="12" required>
 <p id="privacy"></p><p id="err" role="alert"></p><button id="submitID">进入游戏</button></form>
 <h2 id="topTitle">本机榜 · TOP 10</h2><p id="result"></p><p id="netInfo" role="status" style="color:#9ae5ca"></p><div id="ranking"></div>
 <p id="rule">每人保留最高通关分，同分先到优先。单局限 10 分钟，开局后 24 小时内可补传。</p><button id="refresh">刷新并补传</button>
@@ -373,7 +405,7 @@ for(const k of ['w','a','s','d']){
  btn.onclick=e=>{if(e.detail===0)turn(...keys[k])};
  btn.oncontextmenu=e=>e.preventDefault()
 }
-addEventListener('keydown',e=>{if(lobby.open||promptReset.open||e.ctrlKey||e.altKey||e.metaKey)return;if(pick.open)return;let k=e.key.toLowerCase();if(/^[1-6]$/.test(k)){if(!e.repeat)command(k);return}if(!Object.hasOwn(keys,k)&&k!==' '&&k!=='r')return;e.preventDefault();if(e.repeat)return;if(k===' ')toggle();else if(k==='r')restart();else turn(...keys[k])});
+addEventListener('keydown',e=>{if(guide.open||lobby.open||promptReset.open||e.ctrlKey||e.altKey||e.metaKey)return;if(pick.open)return;let k=e.key.toLowerCase();if(/^[1-6]$/.test(k)){if(!e.repeat)command(k);return}if(!Object.hasOwn(keys,k)&&k!==' '&&k!=='r')return;e.preventDefault();if(e.repeat)return;if(k===' ')toggle();else if(k==='r')restart();else turn(...keys[k])});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state===1&&!menu)mode(2)});
 const stage=$('stage');
 let phone=false,center=true;
@@ -874,8 +906,27 @@ function render(t){
  c.restore();hud()
 }
 function frame(t){
- if(state===1&&!menu){carry+=Math.min(250,t-(clock??t));while(carry>=10&&!menu&&state===1){tick();carry-=10}}
+ if(state===1&&!menu&&!guide.open){carry+=Math.min(250,t-(clock??t));while(carry>=10&&!menu&&state===1){tick();carry-=10}}
  clock=t;syncUI();render(t);requestAnimationFrame(frame)
 }
+const guide=$('guide');
+let resumeGuide=false;
+$('gearNotes').innerHTML=gear.map(([name,desc,cost,cd])=>'<p><strong>'+name+' · '+cost+' 节</strong><br>'+desc+(cd?' 冷却 '+cd+' 秒。':'')+'</p>').join('');
+function showGuide(){
+ if(guide.open||menu||promptReset.open)return;
+ resumeGuide=state===1;
+ if(resumeGuide)mode(2);
+ start=null;$('gearList').open=false;
+ guide.showModal();guide.scrollTop=0
+}
+function hideGuide(){
+ if(!guide.open)return;
+ guide.close();clock=undefined;
+ if(resumeGuide&&state===2&&!document.hidden&&!lobby.open)mode(1);
+ resumeGuide=false
+}
+$('rulesOpen').onclick=$('rulesLobby').onclick=showGuide;
+$('guideClose').onclick=hideGuide;
+guide.oncancel=e=>{e.preventDefault();hideGuide()};
 reset(0);layout();openBoard(true);requestAnimationFrame(frame);
 </script></html>
