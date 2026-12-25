@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>幽冥游蛇 · THE SILK VAULT  ·  08</title>
+<title>幽冥游蛇 · THE SILK VAULT  ·  09</title>
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#201538,transparent 70%),#070811;color:white;font:14px system-ui,"Microsoft YaHei",sans-serif}
 main{width:min(94vw,1200px,calc((100svh - 280px)*1.66));min-width:min(94vw,510px);padding:18px 0}
@@ -66,11 +66,43 @@ dialog p{color:#aec8d1;font-size:13px;margin:8px 0;line-height:1.6}
 #players{grid-area:2/2;margin:0;gap:3px}#players button{padding:3px;font-size:12px;min-height:30px;flex:1}
 #pad{--key:clamp(44px,min(8vw,calc((100svh - 148px)/3)),78px)}
 }
+#wide,#zoom{display:none}
+#players #wide{border:1px solid #afe4d2;background:#a3e2d2;color:#0d2b2c;font-weight:bold}
+@media(any-pointer:coarse),(max-width:1000px),(hover:none){
+#players #wide,#actions #zoom{display:block}
+#players{gap:4px;margin:5px 0}
+#players button,#actions button{padding:6px;font-size:13px;min-width:0}
+#players button:first-child{max-width:38%}
+#actions #status{display:none}
+#actions button{flex:1}
+#pad{margin-top:6px}
+}
+#stage.focus article{height:var(--crop)}
+#stage.focus #board{width:auto;height:100%;max-width:none}
+body.gaming{overflow:hidden;overscroll-behavior:none;display:block}
+#stage.wide{position:fixed;top:0;left:0;z-index:9;margin:0;width:var(--vw);height:var(--vh);max-width:none;min-width:0;display:grid;grid-template-columns:var(--map) var(--rail);grid-template-rows:auto 1fr auto;gap:0 10px;align-content:center;justify-content:center;align-items:center;padding:6px;background:#07131c;touch-action:none;transform-origin:0 0}
+#stage.rot{transform:translateX(var(--vh)) rotate(90deg)}
+.wide header,.wide footer,.wide main>p,.wide .touchhelp,.wide #status,#stage.wide>p,#stage.wide #who,#stage.wide #showBoard,#stage.wide #zoom{display:none}
+#stage.wide article{grid-area:1/1/4/2;align-self:center;width:100%;box-shadow:none}
+#stage.wide #hud{grid-area:1/2;display:grid;grid-template-columns:auto auto;gap:2px;margin:0!important;line-height:1.28;font-size:clamp(11px,calc(var(--rail) / 17),15px)!important;text-align:center;min-height:0}
+.wide #phase{grid-row:2;grid-column:1/-1;white-space:nowrap;font-size:.95em}
+.wide #hint{max-width:none;color:#ffbc94;text-align:center}
+#stage.wide #players{grid-area:3/2;margin:0;align-self:stretch;width:35%}
+#stage.wide #wide{display:block;padding:0;width:100%;height:100%;font-size:12px;min-height:32px}
+#stage.wide #actions{grid-area:3/2;margin:0 0 0 37%;gap:4px}
+#stage.wide #actions button{min-width:0;min-height:36px;padding:3px;font-size:12px;flex:1}
+#stage.wide #pad{display:grid;grid-area:2/2;--key:var(--btn);gap:5px;margin:auto;grid-template-columns:repeat(3,var(--btn));grid-auto-rows:var(--btn);width:max-content;touch-action:none}
+#stage.wide #pad button{display:grid;place-items:center;padding:0;border-radius:22%;touch-action:none}
+#stage.wide #pad button:before{content:"";width:23%;aspect-ratio:1;border:solid currentColor;border-width:4px 4px 0 0;transform:rotate(var(--a)) translate(-12%,12%)}
+#stage.wide #pad button:active{background:#95dbc6;color:#102532}
+#stage.wide #notice{font-size:16px}
+#stage.wide #veil{font-size:19px}
+body.turned dialog{position:fixed;inset:0;margin:auto;transform:rotate(90deg);width:min(410px,86dvh);max-width:86dvh;max-height:90vw}
 </style>
-<main><header><div><h1>幽冥<i>游蛇</i></h1><small>THE SILK VAULT  ·  08</small></div><aside><div>当前得分<b id="score">0000</b></div><div>个人最佳<b id="best"></b></div></aside></header><div id="players"><button id="who">游戏 ID</button><button id="showBoard">排行榜 · TOP 10</button></div>
+<main id="stage"><header><div><h1>幽冥<i>游蛇</i></h1><small>THE SILK VAULT  ·  09</small></div><aside><div>当前得分<b id="score">0000</b></div><div>个人最佳<b id="best"></b></div></aside></header><div id="players"><button id="who">游戏 ID</button><button id="wide">横屏全屏</button><button id="showBoard">排行榜</button></div>
 <section id="hud" style="font-weight:bold;color:#ffdb85;margin:10px 0;font-size:clamp(11px,1.5vw,15px)"><span id="life"></span><span id="phase"></span><span id="hint"></span></section><article><canvas width="1200" height="720" id="board"></canvas><div id="notice"></div><div id="veil" hidden></div></article>
-<section id="actions"><span id="status"></span><button id="play"></button><button id="reset">↻　重新开始</button></section>
-<div id="pad" role="group" aria-label="触屏方向键"><button type="button" id="padw" aria-label="向上" style="grid-area:1/2;--a:-45deg"></button><button type="button" id="pada" aria-label="向左" style="grid-area:2/1;--a:-135deg"></button><button type="button" id="padd" aria-label="向右" style="grid-area:2/3;--a:45deg"></button><button type="button" id="pads" aria-label="向下" style="grid-area:3/2;--a:135deg"></button></div><div class="touchhelp">轻点方向键或在地图上滑动转向 · 横屏可放大地图</div><footer><span><kbd>W A S D</kbd> 或 <kbd>↑ ← ↓ →</kbd> 转向</span><span><kbd>空格</kbd> 开始 / 暂停</span><span><kbd>R</kbd> 重开</span><span><em>◆</em> 每节 10 分</span></footer><p style="margin:12px 0;color:#c3bfdc">蛇长即生命，每节 10 分。蛛后降临前 5 秒避开红色轮廓。橙色箭头预警 3 秒后蛛后直线冲刺，注意避开随行的蛛腿。战斗期间萤籽不再补充。先吃外侧金球，再吃同腿内侧的金球。第 8 颗触发狂暴，第 16 颗击败蛛后。所有蛛腿（含静止腿）、蛛身、蛛网弹、撞墙和自撞均扣 9 节。击败蛛后后有 20 秒收集萤籽，按剩余长度结算。最高分仅记录结束时的得分。
+<section id="actions"><button id="zoom">放大跟随</button><span id="status"></span><button id="play"></button><button id="reset">↻　重新开始</button></section>
+<div id="pad" role="group" aria-label="触屏方向键"><button type="button" id="padw" aria-label="向上" style="grid-area:1/2;--a:-45deg"></button><button type="button" id="pada" aria-label="向左" style="grid-area:2/1;--a:-135deg"></button><button type="button" id="padd" aria-label="向右" style="grid-area:2/3;--a:45deg"></button><button type="button" id="pads" aria-label="向下" style="grid-area:3/2;--a:135deg"></button></div><div class="touchhelp">点「横屏全屏」后将手机向左转 · 也可竖屏放大跟随</div><footer><span><kbd>W A S D</kbd> 或 <kbd>↑ ← ↓ →</kbd> 转向</span><span><kbd>空格</kbd> 开始 / 暂停</span><span><kbd>R</kbd> 重开</span><span><em>◆</em> 每节 10 分</span></footer><p style="margin:12px 0;color:#c3bfdc">蛇长即生命，每节 10 分。蛛后降临前 5 秒避开红色轮廓。橙色箭头预警 3 秒后蛛后直线冲刺，注意避开随行的蛛腿。战斗期间萤籽不再补充。先吃外侧金球，再吃同腿内侧的金球。第 8 颗触发狂暴，第 16 颗击败蛛后。所有蛛腿（含静止腿）、蛛身、蛛网弹、撞墙和自撞均扣 9 节。击败蛛后后有 20 秒收集萤籽，按剩余长度结算。最高分仅记录结束时的得分。
 </p></main>
 <dialog id="lobby" aria-labelledby="titleID">
 <button id="closeBoard">返回</button><h2 id="titleID">幽冥游蛇</h2>
@@ -178,7 +210,7 @@ function openBoard(edit=false,submit=false){
  $('privacy').textContent='1–12 位中文、字母、数字、下划线或短横线。'+(online?'通关后 ID 和分数会公开，同名合并，请勿使用真实姓名。':'记录保存在本浏览器，同名玩家共用成绩。');
  $('result').textContent=!edit&&state>=3?user+' · 本局 '+points+' 分'+(points===0?'，未通关不上榜。':''):'';
  if(edit){try{$('pid').value=user||localStorage.getItem('silk-last-id')||''}catch{}}
- if(!lobby.open)lobby.showModal();if(edit)$('pid').focus?.();
+ if(!lobby.open)lobby.showModal();
  loadRanking(submit?{id:user,score:points}:null)
 }
 $('join').onsubmit=e=>{
@@ -203,7 +235,7 @@ state=s;$('who').disabled=s===1||s===2;$('status').textContent=['准备就绪','
 play.textContent=['▶　开始游戏','Ⅱ　暂停','▶　继续游戏','▶　再玩一局','▶　再玩一局'][s];
 $('veil').hidden=s<2;
 if(s>=2)$('veil').innerHTML=['','','已暂停','游戏结束 · '+reason+'','狂欢结束 · 通关！'][s]+ '<p>剩余 '+body.length+' 节　·　得分 '+points+'　·　空格'+(s===2?'继续':'重开')+'</p>' 
- if(s>=3)openBoard(false,s===4&&points>0)
+ if(wide)layout();if(s>=3)openBoard(false,s===4&&points>0)
 }
 function toggle(){if(state>=3)reset();else mode(state===1?2:1)}
 play.onclick=toggle;$('reset').onclick=()=>reset();
@@ -217,8 +249,55 @@ for(const k of ['w','a','s','d']){
 }
 addEventListener('keydown',e=>{if(lobby.open||e.ctrlKey||e.altKey||e.metaKey)return;let k=e.key.toLowerCase();if(!Object.hasOwn(keys,k)&&k!==' '&&k!=='r')return;e.preventDefault();if(e.repeat)return;if(k===' ')toggle();else if(k==='r')reset();else turn(...keys[k])});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state===1)mode(2)});
+let wide=false,rot=false,follow=false,fullOwned=false;
+const stage=$('stage'),wideBtn=$('wide'),zoomBtn=$('zoom');
+function layout(){
+ const w=window.innerWidth,h=window.innerHeight;
+ rot=wide&&h>w;
+ const W=rot?h:w,H=rot?w:h;
+ const rail=Math.min(Math.max(160,W*.235),260,W*.37);
+ const map=Math.min(W-rail-22,(H-14)*5/3);
+ const btn=Math.floor(Math.min((rail-10)/3,(H-106)/3,81));
+ const crop=Math.round(Math.max(w*.564,Math.min(w*.99,h*.505)));
+ for(let [key,size] of Object.entries({vw:W,vh:H,map,rail,btn,crop}))stage.style.setProperty('--'+key,size+'px');
+ stage.classList.toggle('wide',wide);stage.classList.toggle('rot',rot);
+ document.body.classList.toggle('gaming',wide);document.body.classList.toggle('turned',rot);
+ stage.classList.toggle('focus',follow&&!wide&&h>w);
+ board.style.transform='';
+ wideBtn.textContent=wide?'退出':h>w?'横屏全屏':'全屏';
+ zoomBtn.style.display=w>=h?'none':'';zoomBtn.textContent=follow?'显示全图':'放大跟随';
+ if(wide){play.textContent=['开始','暂停','继续','重玩','重玩'][state];$('reset').textContent='重开'}
+ else{play.textContent=['▶ 开始游戏','Ⅱ 暂停','▶ 继续游戏','▶ 再玩一局','▶ 再玩一局'][state];$('reset').textContent='↻ 重新开始'}
+}
+function leaveWide(){
+ wide=false;try{screen.orientation?.unlock?.()}catch{}
+ if(document.fullscreenElement&&fullOwned)document.exitFullscreen().catch(()=>{});
+ fullOwned=false;layout()
+}
+wideBtn.onclick=async()=>{
+ if(state===1)mode(2);
+ if(wide){leaveWide();return}
+ wide=true;layout();
+ try{
+ if(document.documentElement.requestFullscreen){
+ await document.documentElement.requestFullscreen();
+ fullOwned=true;
+ if(wide)await screen.orientation?.lock?.('landscape')
+ }
+ }catch{}
+ layout()
+};
+zoomBtn.onclick=()=>{if(innerWidth>=innerHeight){wideBtn.click();return}follow=!follow;layout()};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&fullOwned){if(state===1)mode(2);leaveWide()}else layout()});
+addEventListener('resize',layout);
+function camera(){
+ if(!follow||wide||innerWidth>=innerHeight)return;
+ const width=board.clientWidth,view=board.parentElement.clientWidth;
+ const x=body.length?(head().x+.5)/80:.5;
+ board.style.transform='translateX('+(-Math.max(0,Math.min(width-view,width*x-view/2)))+'px)'
+}
 let start;board.onpointercancel=()=>{start=null};board.onpointerdown=e=>{start=e;board.setPointerCapture(e.pointerId)};
-board.onpointerup=e=>{if(!start)return;let x=e.clientX-start.clientX,y=e.clientY-start.clientY;start=null;if(Math.max(Math.abs(x),Math.abs(y))>12)Math.abs(x)>Math.abs(y)?turn(Math.sign(x),0):turn(0,Math.sign(y))};
+board.onpointerup=e=>{if(!start)return;let x=e.clientX-start.clientX,y=e.clientY-start.clientY;start=null;if(rot)[x,y]=[y,-x];if(Math.max(Math.abs(x),Math.abs(y))>12)Math.abs(x)>Math.abs(y)?turn(Math.sign(x),0):turn(0,Math.sign(y))};
 const tau=2*Math.PI, P=(x,y)=>({x,y}),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),
 polar=(p,a,r)=>P(p.x+r*Math.cos(a),p.y+r*Math.sin(a)),mix=(a,b,f)=>P(a.x+(b.x-a.x)*f,a.y+(b.y-a.y)*f);
 let age,boss,legs,shots,reason,nextSwing,nextShot,aim,cleared,clock,carry;
@@ -243,7 +322,8 @@ function hud(){
  $('phase').textContent=boss?(eaten>=8?'Ⅱ 狂暴':'Ⅰ 蛛后')+'  ·  '+eaten+' / 16  ·  萤籽 '+food.length:cleared?'狂欢时间  /  00:'+String(Math.ceil((deadline-age)/1000)).padStart(2,'0'):'蛛后降临  /  00:'+String(Math.ceil((30000-age)/1000)).padStart(2,'0');
  $('phase').style.color=boss&&eaten>=8?'#ff987a':'#e6d2a6';
  $('hint').textContent=boss?(dash?(age<dash.go?'冲刺预警 '+((dash.go-age)/1000).toFixed(1)+' 秒':'冲刺中'):aim!==null?'蛛网将至':legs.some(l=>l.hot)?'避开红腿':'吞噬金球'):landing?'避开红色预警区':cleared?'收集金色萤籽':'收集萤籽';
- $('notice').textContent=age<until?notice:''
+ if(wide)$('life').textContent=body.length+'节 · '+points+'分';
+ $('notice').textContent=age<until?notice:rot&&state===0?'请将手机向左转 90°':''
 }
 function spawn(h){
  boss=landing||P(h.x<40?52:27,23);landing=null;
@@ -467,11 +547,11 @@ function render(t){
  for(let y of [-.28,.28])circle(P(.23,y),.155,'#0a1d38');c.restore();
  }
  for(let p of particles){c.globalAlpha=p.life/460;circle(p,.14,p.color)}
- c.restore();hud()
+ c.restore();hud();camera()
 }
 function frame(t){
  if(state===1){carry+=Math.min(250,t-(clock??t));while(carry>=10){tick();carry-=10}}
  clock=t;render(t);requestAnimationFrame(frame)
 }
-reset(0);openBoard(true);requestAnimationFrame(frame);
+reset(0);layout();openBoard(true);requestAnimationFrame(frame);
 </script></html>
